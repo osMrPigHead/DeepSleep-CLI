@@ -1,3 +1,5 @@
+made with Qoder and Qwen3.8-Flash
+
 # dslp
 
 **EN** A bash CLI for a competitive-programming practice workspace. The file you are
