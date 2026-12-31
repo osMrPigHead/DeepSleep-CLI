@@ -67,6 +67,24 @@ To remove: delete the `# BEGIN dslp` … `# END dslp` block from `~/.bashrc`, th
 卸载：删掉 `~/.bashrc` 里 `# BEGIN dslp` 到 `# END dslp` 的那段，再
 `rm -rf ~/.local/share/dslp ~/.local/bin/dslp`。
 
+## CLion terminal / CLion 终端
+
+`dslp init` also drops a `.clion-terminal.sh` (kept if it already exists) that sources
+your `~/.bashrc` and runs `dslp init`, so every CLion terminal opens with the workspace
+already activated. Point CLion at it:
+
+`dslp init` 还会生成 `.clion-terminal.sh`（已存在则不覆盖）：它先 source `~/.bashrc`
+再执行 `dslp init`，这样 CLion 里每个终端打开时工作区就已激活。按下面配置：
+
+Settings → Tools → Terminal:
+
+| 配置项 | 值 |
+| --- | --- |
+| Shell path | `/bin/bash --rcfile .clion-terminal.sh -i` |
+| Start directory | `$ProjectFileDir$` |
+
+Click Apply → OK. 点击 Apply → OK。
+
 ## Commands / 命令
 
 | Command | English | 中文 |

@@ -1,7 +1,7 @@
 # part: cmd/init — lay down the skeleton and adopt the current directory.
-# Idempotent: existing directories, an existing templates/default.cpp and an
-# existing CMakeLists.txt are left alone, so re-running init never destroys
-# templates or build files you have edited.
+# Idempotent: existing directories, an existing templates/default.cpp, an existing
+# CMakeLists.txt and an existing .clion-terminal.sh are left alone, so re-running
+# init never destroys templates or build files you have edited.
 __dslp_cmd_init() {
     if [ "$#" -gt 0 ]; then
         __dslp_err 'usage: dslp init'
@@ -33,6 +33,14 @@ __dslp_cmd_init() {
             __dslp_err 'init: cannot write CMakeLists.txt'
             return 1
         fi
+    fi
+
+    if [ ! -f "$root/.clion-terminal.sh" ]; then
+        if ! __dslp_default_clion_terminal > "$root/.clion-terminal.sh"; then
+            __dslp_err 'init: cannot write .clion-terminal.sh'
+            return 1
+        fi
+        chmod +x -- "$root/.clion-terminal.sh"
     fi
 
     export DSLP_HOME="$root"
