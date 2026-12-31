@@ -113,6 +113,10 @@ __dslp_default_template() {
     printf '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n\n    return 0;\n}\n'
 }
 
+__dslp_default_cmakelists() {
+    printf 'cmake_minimum_required(VERSION 3.28)\nproject(deepsleep)\n\nset(CMAKE_CXX_STANDARD 23)\n\nfile(GLOB_RECURSE SRC_FILES CONFIGURE_DEPENDS\n        "${CMAKE_CURRENT_SOURCE_DIR}/slots/*.cpp"\n)\n\nforeach(SRC ${SRC_FILES})\n    get_filename_component(TARGET_NAME ${SRC} NAME_WE)\n    add_executable(${TARGET_NAME} ${SRC})\nendforeach()\n'
+}
+
 # Seeds a file from templates/default.cpp, falling back to the built-in content when
 # the user deleted or never had that template.
 __dslp_write_default() {

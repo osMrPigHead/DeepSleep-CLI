@@ -1,6 +1,7 @@
 # part: cmd/init — lay down the skeleton and adopt the current directory.
-# Idempotent: existing directories and an existing templates/default.cpp are left
-# alone, so re-running init never destroys templates you have edited.
+# Idempotent: existing directories, an existing templates/default.cpp and an
+# existing CMakeLists.txt are left alone, so re-running init never destroys
+# templates or build files you have edited.
 __dslp_cmd_init() {
     if [ "$#" -gt 0 ]; then
         __dslp_err 'usage: dslp init'
@@ -23,6 +24,13 @@ __dslp_cmd_init() {
     if [ ! -f "$root/templates/default.cpp" ]; then
         if ! __dslp_default_template > "$root/templates/default.cpp"; then
             __dslp_err 'init: cannot write templates/default.cpp'
+            return 1
+        fi
+    fi
+
+    if [ ! -f "$root/CMakeLists.txt" ]; then
+        if ! __dslp_default_cmakelists > "$root/CMakeLists.txt"; then
+            __dslp_err 'init: cannot write CMakeLists.txt'
             return 1
         fi
     fi
