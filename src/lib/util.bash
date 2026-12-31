@@ -1,8 +1,8 @@
 # part: lib/util — shared helpers for every command.
 #
 # Naming contract for the whole tree: a slot argument such as `A` always means
-# $DSLP_HOME/slots/A.cpp, and every link is created relative (ln -srf) so the
-# workspace can be moved or archived as a unit.
+# $DSLP_HOME/slots/A.cpp, and every binding is a hard link (ln), so the slot file
+# and its archive file are the same inode until something unlinks one of the names.
 
 __dslp_err() {
     printf 'dslp: %s\n' "$*" >&2
@@ -66,33 +66,24 @@ __dslp_slot_file() {
     printf '%s/%s.cpp' "$DSLP_HOME/slots" "$name"
 }
 
-__dslp_archive_rel() {
-    printf '%s' "${1#../archive/}"
-}
-
-__dslp_slot_label() {
-    local slot=$1 link rel
-    link=$(readlink -- "$slot") || return 1
-    rel=$(__dslp_archive_rel "$link")
-    printf '%s -> %s' "$(basename -- "${slot%.cpp}")" "$rel"
-}
-
-# Replaces whatever the slot currently is with a relative link to target.
+# Replaces whatever the slot currently is with a hard link to target. The link
+# only exists while both names are around, so slots/ and archive/ must share a
+# filesystem — which they do inside one workspace.
 __dslp_link() {
     local target=$1 slot=$2
 
     mkdir -p -- "$(dirname -- "$slot")" || return 1
     rm -f -- "$slot" || return 1
-    ln -srf -- "$target" "$slot"
+    ln -- "$target" "$slot"
 }
 
-# Prints the number of slots removed. Shared by `clean` and `contest` so neither
+# Prints the number of slots removed. Shared by `clear` and `contest` so neither
 # command has to reach into another command's implementation.
 __dslp_clear_slots() {
     local removed=0 entry
 
     for entry in "$DSLP_HOME"/slots/*; do
-        [ -e "$entry" ] || [ -L "$entry" ] || continue
+        [ -e "$entry" ] || continue
         rm -f -- "$entry" && removed=$((removed + 1))
     done
 

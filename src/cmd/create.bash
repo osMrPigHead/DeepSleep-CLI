@@ -44,5 +44,5 @@ __dslp_cmd_create() {
         return 1
     fi
 
-    __dslp_note "create: $(__dslp_slot_label "$slot")"
+    __dslp_note "create: $(basename -- "${slot%.cpp}") -> ${new#"$DSLP_HOME"/}"
 }

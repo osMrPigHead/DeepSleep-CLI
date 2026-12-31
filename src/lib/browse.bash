@@ -52,7 +52,7 @@ __dslp_entries() {
     local entry
 
     for entry in "$dir"/*; do
-        [ -e "$entry" ] || [ -L "$entry" ] || continue
+        [ -e "$entry" ] || continue
         if [ -d "$entry" ]; then
             dirs+=("$entry")
         elif [ "$mode" = file ]; then

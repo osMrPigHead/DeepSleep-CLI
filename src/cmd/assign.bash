@@ -1,6 +1,6 @@
 # part: cmd/assign — bind a slot to an existing archived file.
 # Whatever the slot held before is replaced without asking: that is the point of
-# assign, and the previous content was either a link or scratch.
+# assign, and the previous content was either a bound file or scratch.
 __dslp_cmd_assign() {
     __dslp_require_home || return 1
     __dslp_require_fzf || return 1
@@ -24,5 +24,5 @@ __dslp_cmd_assign() {
         return 1
     fi
 
-    __dslp_note "assign: $(__dslp_slot_label "$slot")"
+    __dslp_note "assign: $(basename -- "${slot%.cpp}") -> ${target#"$DSLP_HOME"/}"
 }
