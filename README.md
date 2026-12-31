@@ -78,6 +78,7 @@ To remove: delete the `# BEGIN dslp` … `# END dslp` block from `~/.bashrc`, th
 | `dslp create <name>` | Browse `archive/` to pick a folder (or create one), give the file a name, pick a template, bind the slot to the new file. | 浏览 `archive/` 选目录（可现建），输入文件名，选模板建文件，再把 slot 链上去。 |
 | `dslp ensure <name>` | Create an unbound `<name>.cpp` from `templates/default.cpp`. Never overwrites. | 用默认模板建一个不绑定任何文件的 `<name>.cpp`；已存在则不动。 |
 | `dslp release <name>` | Unbind the slot, leaving a plain file with default content. | 解绑，改成一个不链接归档的普通文件（内容为默认模板）。 |
+| `dslp release-all` | Release every bound slot at once. | 一次解绑所有已绑定的 slot。 |
 | `dslp remove <name>` | Delete the slot; the archived file is untouched. | 只删 `slots/<name>.cpp`，归档文件保留。 |
 | `dslp clean` | Remove every slot. | 清空 `slots/`。 |
 | `dslp contest <count>` | Create `archive/contests/<name>/` with `count` files, rename the generated letters in fzf, clear the slots and bind them. Refuses an existing name. | 在 `archive/contests/` 下新建比赛目录与 `count` 个文件，可在 fzf 里改题名，清空 slots 后全部链上；目录重名则拒绝。 |

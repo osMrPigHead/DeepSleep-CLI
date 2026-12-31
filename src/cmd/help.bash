@@ -19,6 +19,7 @@ slots (require an active workspace)
                                 bind <name>.cpp to what was created
   dslp ensure <name>            create an unbound <name>.cpp from the default template
   dslp release <name>           unbind <name>.cpp, refill it from templates/default.cpp
+  dslp release-all              release every bound slot at once
   dslp remove <name>            delete <name>.cpp, leave the archived file alone
   dslp clean                    remove every slot
   dslp contest <count>          new archive/contests/<name>/ with <count> files,
