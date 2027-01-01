@@ -12,7 +12,7 @@
 # Everything renders in memory and is written only at the very end, so an ESC at
 # any prompt leaves no half-filled file behind. Rendering runs as one shell —
 # fills append to __DSLP_ACC instead of being captured through $(...) — because
-# the slot-default cursor and the top-level answer cache must survive across the
+# the slot-default state and the top-level answer cache must survive across the
 # many segments one template renders into.
 
 # Trim leading and trailing whitespace in place: __dslp_trim <varname>.
@@ -108,8 +108,8 @@ __dslp_tpl_validate() {
     fi
 }
 
-# The sorted names of the slots that exist right now; doubles as the :slot
-# default queue and as the TAB picker's candidates.
+# The sorted names of the slots that exist right now; doubles as the TAB picker's
+# candidates and as the pool the :slot default is drawn from.
 __dslp_slot_names() {
     local entry
     for entry in "$DSLP_HOME"/slots/*; do
@@ -117,6 +117,22 @@ __dslp_slot_names() {
         entry=${entry##*/}
         printf '%s\n' "${entry%.cpp}"
     done | LC_ALL=C sort -V
+}
+
+# The next default after the value just filled: the first existing slot that
+# sorts strictly after it, empty when none does. So typing B over A..F offers C
+# next, and a name outside the pool still resumes it at the right place.
+__dslp_slot_advance() {
+    local after=$1 entry
+
+    __DSLP_SLOT_NEXT=''
+    for entry in "${__DSLP_SLOT_QUEUE[@]}"; do
+        [ "$entry" = "$after" ] && continue
+        if [ "$(printf '%s\n%s\n' "$after" "$entry" | LC_ALL=C sort -V | head -n1)" = "$after" ]; then
+            __DSLP_SLOT_NEXT=$entry
+            return 0
+        fi
+    done
 }
 
 __dslp_fill_text() {
@@ -138,19 +154,15 @@ __dslp_fill_text() {
     done
 }
 
-# Consumes the next name from the render-wide slot queue as its default.
+# Offers __DSLP_SLOT_NEXT as the default and, once a name is in, re-anchors that
+# default to the first existing slot sorting after it.
 __dslp_fill_slot() {
-    local name=$1 next='' ans checked
-
-    if [ "$__DSLP_SLOT_CURSOR" -lt "${#__DSLP_SLOT_QUEUE[@]}" ]; then
-        next=${__DSLP_SLOT_QUEUE[$__DSLP_SLOT_CURSOR]}
-        __DSLP_SLOT_CURSOR=$((__DSLP_SLOT_CURSOR + 1))
-    fi
+    local name=$1 ans checked
 
     while :; do
-        if [ -n "$next" ]; then
-            __dslp_read_line "  $name ($next, tab=choose): " ans __dslp_slot_names || return 1
-            [ -n "$ans" ] || ans=$next
+        if [ -n "$__DSLP_SLOT_NEXT" ]; then
+            __dslp_read_line "  $name ($__DSLP_SLOT_NEXT, tab=choose): " ans __dslp_slot_names || return 1
+            [ -n "$ans" ] || ans=$__DSLP_SLOT_NEXT
         else
             __dslp_read_line "  $name: " ans || return 1
         fi
@@ -163,6 +175,7 @@ __dslp_fill_slot() {
             continue
         fi
         __DSLP_FILLED=$checked
+        __dslp_slot_advance "$checked"
         return 0
     done
 }
@@ -304,13 +317,16 @@ __dslp_render() {
     while IFS= read -r name; do
         [ -n "$name" ] && __DSLP_SLOT_QUEUE+=("$name")
     done < <(__dslp_slot_names)
-    __DSLP_SLOT_CURSOR=0
+    __DSLP_SLOT_NEXT=''
+    if [ "${#__DSLP_SLOT_QUEUE[@]}" -gt 0 ]; then
+        __DSLP_SLOT_NEXT=${__DSLP_SLOT_QUEUE[0]}
+    fi
     __DSLP_ACC=''
     declare -gA __DSLP_TOPCACHE=()
     __DSLP_TOPCACHE=()
 
     # One subshell for the whole question session only: its exit status carries
-    # cancellation, while every fill inside it shares the cursor and the cache.
+    # cancellation, while every fill inside it shares the default and the cache.
     __dslp_tpl_expand "$content" && rendered=$__DSLP_ACC || return 1
 
     printf '%s' "$rendered" > "$dest"

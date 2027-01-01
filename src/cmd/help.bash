@@ -41,7 +41,8 @@ slots (require an active workspace)
 template placeholders (filled when a template seeds a file)
   {{name}}                      required text; empty re-asks, ESC cancels
   {{name|default}}              text, empty answer takes the default
-  {{name:slot}}                 typed slot name, TAB picks existing slots in fzf
+  {{name:slot}}                 typed slot name, TAB picks existing slots in fzf;
+                                the default follows the previous answer in order
   {{name:archive}}              fzf over archive/, value is archive-relative path
   {{name:inbox}}                fzf over inbox/
   {{loop Title}} ... {{endloop}}repeat the block, one filled copy per "y" answer

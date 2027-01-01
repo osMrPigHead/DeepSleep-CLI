@@ -122,7 +122,7 @@ ESC at any prompt writes nothing. Templates without `{{` are copied untouched.
 | --- | --- | --- |
 | `{{name}}` | required text; empty answer re-asks | 必填，空输入重问 |
 | `{{name\|default}}` | empty answer takes the default | 空输入取默认值 |
-| `{{name:slot}}` | typed slot; default cycles through existing slots sorted; **Tab** picks in fzf, ESC in fzf returns to typing | 手输 slot 名；默认值按字典序依次取已有 slot；Tab 打开 fzf 选择，fzf 内 ESC 返回输入 |
+| `{{name:slot}}` | typed slot; the default is the first existing slot sorting after the previous answer (first existing one at the start); **Tab** picks in fzf, ESC in fzf returns to typing | 手输 slot 名；默认值取已有 slot 中排在上一项输入之后的第一个（首问取最前的一个）；Tab 打开 fzf 选择，fzf 内 ESC 返回输入 |
 | `{{name:archive}}` | fzf over `archive/`, value is the archive-relative path | fzf 选归档文件，取值为 archive 相对路径 |
 | `{{name:inbox}}` | same over `inbox/` | 同上，浏览 `inbox/` |
 | `{{loop Title}}` … `{{endloop}}` | repeats the block; asked `add a row? [y/N]` until not yes; no nesting | 循环块，问到不再答 y 为止；不可嵌套 |
