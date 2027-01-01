@@ -19,12 +19,14 @@ every save lands in the archive straight away.
 ├── slots/                  # what you are working on now / 当前在写的题
 │   ├── A.cpp               # hard link of archive/contests/cf1144div2/A.cpp
 │   └── some_other_name.cpp # a plain file, not bound / 普通文件，未绑定
+├── inbox/                  # scratch files, no slot and no archive home yet
+│                           # 暂存草稿：还没分配 slot、也未归档
 ├── archive/                # everything solved / 已完成的归档
 │   ├── contests/cf1144div2/{A,B}.cpp
 │   ├── practice/graph/cf1143g1.cpp
 │   └── templates/graph/dijkstra.cpp
-└── templates/              # seeds for `dslp create`, incl. default.cpp
-                            # create 用的模板，含 default.cpp
+└── templates/              # seeds for `dslp create`/`add`: default.cpp, inbox.cpp
+                            # 建文件用的模板：default.cpp 与 inbox.cpp
 ```
 
 `archive/` has no special subdirectories — `contests`, `practice` and `templates` are
@@ -91,16 +93,46 @@ Click Apply → OK. 点击 Apply → OK。
 | `dslp new <dir>` | `mkdir`, `cd`, then init. | 建目录、进入、初始化。 |
 | `dslp init` | Lay down the skeleton here, activate this directory. | 在当前目录建好骨架并激活。 |
 | `dslp deactivate` | Stop tracking the workspace; files stay. | 停用工作区，文件不动。 |
-| `dslp assign <name>` | Browse `archive/`, hard-link `<name>.cpp` to that file. Replaces whatever the slot held. | 浏览 `archive/`，把 `<name>.cpp` 硬链接到选中的文件；slot 原有内容直接替换。 |
-| `dslp create <name>` | Browse `archive/` to pick a folder (or create one), give the file a name, pick a template, hard-link the slot to the new file. | 浏览 `archive/` 选目录（可现建），输入文件名，选模板建文件，再把 slot 硬链上去。 |
-| `dslp ensure <name>` | Create a plain `<name>.cpp` from `templates/default.cpp`. Never overwrites. | 用默认模板建一个不绑定任何文件的 `<name>.cpp`；已存在则不动。 |
-| `dslp reset <name>` | Replace `<name>.cpp` with a fresh copy of the default template, unbinding it from `archive/`. | 用默认模板重建 `<name>.cpp`，与归档解绑；归档文件不受影响。 |
+| `dslp add` | Pick a folder in `inbox/`, name a file, pick a template (cursor starts on `inbox.cpp`), fill its placeholders, create it under `inbox/`. | 在 `inbox/` 里选目录（可现建），输入文件名，选模板（光标停在 `inbox.cpp`），填表后在 `inbox/` 里建文件。 |
+| `dslp start <slot>` | Pick a file in `inbox/`, hard-link `<slot>.cpp` to it. If the file starts with `// dslp:` comment lines, show them and ask once whether to run them (only `assign <slot> <archive>` is supported). | 选 `inbox/` 文件硬链到 `<slot>.cpp`；若文件以 `// dslp:` 注释开头，展示并询问后执行（仅支持 `assign <slot> <archive>`）。 |
+| `dslp done` | Pick a file in `inbox/` and a folder in `archive/`, move it there keeping the inode (slot links survive). On a name clash you are asked for a new name; empty cancels. | 选 `inbox/` 文件与 `archive/` 目录，保持 inode 不变地移过去（slot 链接不受影响）；重名时要求输入新文件名，留空取消。 |
+| `dslp cancel` | Pick a file in `inbox/` and delete it. | 选 `inbox/` 文件删除（已硬链的 slot 内容不丢）。 |
+| `dslp assign <slot>` | Browse `archive/`, hard-link `<slot>.cpp` to that file. Replaces whatever the slot held. | 浏览 `archive/`，把 `<slot>.cpp` 硬链接到选中的文件；slot 原有内容直接替换。 |
+| `dslp create <slot>` | Browse `archive/` to pick a folder (or create one), give the file a name, pick a template (cursor starts on `default.cpp`), fill its placeholders, hard-link the slot to the new file. | 浏览 `archive/` 选目录（可现建），输入文件名，选模板（光标停在 `default.cpp`），填表建文件，再把 slot 硬链上去。 |
+| `dslp save <slot>` | Pick a folder in `archive/`, name a file, hard-link the slot's current file to that archive name. Refuses an existing name. | 选 `archive/` 目录、输入文件名，把 slot 当前文件硬链到该归档路径上；重名则拒绝。 |
+| `dslp ensure <slot>` | Create a plain `<slot>.cpp` from `templates/default.cpp`. Never overwrites. | 用默认模板建一个不绑定任何文件的 `<slot>.cpp`；已存在则不动。 |
+| `dslp reset <slot>` | Replace `<slot>.cpp` with a fresh copy of the default template, unbinding it from `archive/`. | 用默认模板重建 `<slot>.cpp`，与归档解绑；归档文件不受影响。 |
 | `dslp resetall` | Reset every slot at once. | 一次重置所有 slot。 |
-| `dslp remove <name>` | Delete the slot; the archived file is untouched. | 只删 `slots/<name>.cpp`，归档文件保留。 |
+| `dslp remove <slot>` | Delete the slot; the archived file is untouched. | 只删 `slots/<slot>.cpp`，归档文件保留。 |
 | `dslp clear` | Remove every slot. | 清空 `slots/`。 |
 | `dslp contest <count>` | Create `archive/contests/<name>/` with `count` files, rename the generated letters in fzf, clear the slots and bind them. Refuses an existing name. | 在 `archive/contests/` 下新建比赛目录与 `count` 个文件，可在 fzf 里改题名，清空 slots 后全部链上；目录重名则拒绝。 |
 
 `dslp help` and `dslp --version` round it out. 另有 `dslp help` 与 `dslp --version`。
+
+## Template placeholders / 模板插值
+
+Whenever a template seeds a file (`add`, `create`, and `ensure`/`reset`/`contest`
+through `templates/default.cpp`), `{{…}}` fields are filled interactively first;
+ESC at any prompt writes nothing. Templates without `{{` are copied untouched.
+
+凡是模板落盘（`add`、`create`，以及经 `default.cpp` 的 `ensure`/`reset`/`contest`）
+都会先交互填表；任意一步 ESC 即取消且不写文件。不含 `{{` 的模板原样复制。
+
+| Token | Behaviour | 行为 |
+| --- | --- | --- |
+| `{{name}}` | required text; empty answer re-asks | 必填，空输入重问 |
+| `{{name\|default}}` | empty answer takes the default | 空输入取默认值 |
+| `{{name:slot}}` | typed slot; default cycles through existing slots sorted; **Tab** picks in fzf, ESC in fzf returns to typing | 手输 slot 名；默认值按字典序依次取已有 slot；Tab 打开 fzf 选择，fzf 内 ESC 返回输入 |
+| `{{name:archive}}` | fzf over `archive/`, value is the archive-relative path | fzf 选归档文件，取值为 archive 相对路径 |
+| `{{name:inbox}}` | same over `inbox/` | 同上，浏览 `inbox/` |
+| `{{loop Title}}` … `{{endloop}}` | repeats the block; asked `add a row? [y/N]` until not yes; no nesting | 循环块，问到不再答 y 为止；不可嵌套 |
+
+`dslp init` also seeds `templates/inbox.cpp`, whose loop renders header
+directives: files created from it start with `// dslp: assign <slot> <archive>`
+lines. `dslp start` shows those lines after binding and runs the confirmed ones
+(`assign` only; unknown directives warn and skip). 另播种 `templates/inbox.cpp`：
+其循环会渲染出 `// dslp: assign <slot> <archive>` 头指令；`dslp start` 绑定后展示
+并询问执行（仅支持 `assign`，其余告警跳过）。
 
 ## A round / 一次回合
 

@@ -13,6 +13,7 @@ __dslp_cmd_init() {
 
     if ! mkdir -p -- \
         "$root/slots" \
+        "$root/inbox" \
         "$root/archive/contests" \
         "$root/archive/practice" \
         "$root/archive/templates" \
@@ -24,6 +25,13 @@ __dslp_cmd_init() {
     if [ ! -f "$root/templates/default.cpp" ]; then
         if ! __dslp_default_template > "$root/templates/default.cpp"; then
             __dslp_err 'init: cannot write templates/default.cpp'
+            return 1
+        fi
+    fi
+
+    if [ ! -f "$root/templates/inbox.cpp" ]; then
+        if ! __dslp_default_inbox_template > "$root/templates/inbox.cpp"; then
+            __dslp_err 'init: cannot write templates/inbox.cpp'
             return 1
         fi
     fi

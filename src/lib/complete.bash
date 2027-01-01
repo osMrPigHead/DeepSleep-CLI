@@ -42,7 +42,7 @@ _dslp_complete() {
         contest)
             COMPREPLY=($(compgen -W "$(seq -s ' ' 1 26)" -- "$cur"))
             ;;
-        assign | create | ensure | reset | remove)
+        assign | create | ensure | reset | remove | start | save)
             if [ -n "${DSLP_HOME:-}" ] && [ -d "$DSLP_HOME/slots" ]; then
                 for slot in "$DSLP_HOME"/slots/*; do
                     [ -e "$slot" ] || continue

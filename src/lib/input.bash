@@ -4,14 +4,19 @@
 # as a meta prefix, so the caller never learns the key was pressed. Plain `read`
 # keeps ESC as a byte but only after Enter. Reading one character at a time lets a
 # lone ESC abort immediately, while ESC [ … still gets swallowed as an arrow key.
+#
+# An optional third argument names a picker function: pressing TAB runs it, pipes
+# its output through fzf and replaces the line with the pick. fzf takes its keys
+# from /dev/tty while its stdin is the candidate pipe, so the two never fight.
 
 __DSLP_ESC=$'\x1b'
 
-# __dslp_read_line <prompt> <result-variable>
+# __dslp_read_line <prompt> <result-variable> [picker-fn]
 # 0 = a line was typed (possibly empty), 1 = aborted with ESC or Ctrl-D. Ctrl-C is
 # not caught here: the tty turns it into a signal that ends the whole command.
+# The picker is only wired up on a real tty; scripted input is plain lines.
 __dslp_read_line() {
-    local prompt=$1 dest=$2 line='' ch next rc
+    local prompt=$1 dest=$2 picker=${3:-} line='' ch next rc picked
 
     if [ ! -t 0 ]; then
         # No terminal: read a line, and treat an ESC byte in it as an abort. This is
@@ -66,6 +71,14 @@ __dslp_read_line() {
                         done
                         ;;
                 esac
+                ;;
+            $'\t')
+                if [ -n "$picker" ]; then
+                    if picked=$("$picker" | __dslp_pick 'select>'); then
+                        line=$picked
+                        printf '\r\033[K%s%s' "$prompt" "$line" >&2
+                    fi
+                fi
                 ;;
             $'\x7f' | $'\x08')
                 if [ -n "$line" ]; then

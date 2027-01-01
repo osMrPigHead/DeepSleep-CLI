@@ -28,7 +28,8 @@ __dslp_parent() {
 
 # Both directory actions are confined to archive/<category>/ and its descendants, so
 # files never land straight in archive/ and no one drops a stray folder there: the
-# layout stays exactly three categories deep.
+# layout stays exactly three categories deep. inbox/ is the exception: it is a scratch
+# store whose folders `dslp add` has to be able to pick.
 __dslp_in_category() {
     local dir=$1 category
 
@@ -43,13 +44,30 @@ __dslp_in_category() {
     return 1
 }
 
+__dslp_actionable_dir() {
+    local dir=$1
+
+    case $dir in
+        "$DSLP_HOME/inbox" | "$DSLP_HOME/inbox"/*)
+            return 0
+            ;;
+    esac
+
+    __dslp_in_category "$dir"
+}
+
 # Emits label<TAB>path for one level. mode=file lists folders and files, mode=dir
 # lists folders only plus the two directory actions. Dotfiles are skipped: they are
-# editor droppings, not problems.
+# editor droppings, not problems. An optional prefer names one file to pin to the
+# first line, because fzf parks its cursor on whatever comes first.
 __dslp_entries() {
-    local mode=$1 dir=$2 root=$3
+    local mode=$1 dir=$2 root=$3 prefer=${4:-}
     local -a dirs=() files=()
     local entry
+
+    if [ "$mode" = file ] && [ -n "$prefer" ] && [ -f "$dir/$prefer" ]; then
+        printf '%s\t%s\n' "$prefer" "$dir/$prefer"
+    fi
 
     for entry in "$dir"/*; do
         [ -e "$entry" ] || continue
@@ -60,7 +78,7 @@ __dslp_entries() {
         fi
     done
 
-    if [ "$mode" = dir ] && __dslp_in_category "$dir"; then
+    if [ "$mode" = dir ] && __dslp_actionable_dir "$dir"; then
         printf '%s\t%s\n' "$__DSLP_USE_DIR" "$dir"
         printf '%s\t%s\n' "$__DSLP_NEW_DIR" "$dir"
     fi
@@ -77,15 +95,16 @@ __dslp_entries() {
     if [ "${#files[@]}" -gt 0 ]; then
         while IFS= read -r entry; do
             [ -n "$entry" ] || continue
+            [ "${entry##*/}" = "$prefer" ] && continue
             printf '%s\t%s\n' "${entry##*/}" "$entry"
         done < <(printf '%s\n' "${files[@]}" | LC_ALL=C sort -V)
     fi
 }
 
-# __dslp_browse <file|dir> <start-dir> <prompt>
+# __dslp_browse <file|dir> <start-dir> <prompt> [prefer-file]
 # Prints the chosen absolute path; returns 1 when the user aborts.
 __dslp_browse() {
-    local mode=$1 start=$2 prompt=$3
+    local mode=$1 start=$2 prompt=$3 prefer=${4:-}
     local cur=$start viewer preview header picked label path name
 
     viewer=$(__dslp_viewer_cmd)
@@ -95,7 +114,7 @@ __dslp_browse() {
         header="in ${cur#"$DSLP_HOME"/}
 enter a folder to browse it, .. goes back"
 
-        picked=$(__dslp_entries "$mode" "$cur" "$start" |
+        picked=$(__dslp_entries "$mode" "$cur" "$start" "$prefer" |
             __dslp_pick "$prompt" --delimiter=$'\t' --with-nth=1 \
                 --header="$header" --header-first --preview="$preview" --ansi) || return 1
 

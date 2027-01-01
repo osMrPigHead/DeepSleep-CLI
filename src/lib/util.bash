@@ -112,15 +112,22 @@ __dslp_default_clion_terminal() {
     printf '#!/usr/bin/env bash\n\nif [ -f ~/.bashrc ]; then\n    source ~/.bashrc\nfi\n\ndslp init\n'
 }
 
+# The inbox seed template: its loop renders `// dslp: assign` header directives,
+# which dslp start replays when the scratch file moves into a slot.
+__dslp_default_inbox_template() {
+    printf '{{loop When started}}\n// dslp: assign {{Assign to slot:slot}} {{Assign from archive:archive}}\n{{endloop}}\n// {{Description|no description.}}\n#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n\n    return 0;\n}\n'
+}
+
 # Seeds a file from templates/default.cpp, falling back to the built-in content when
-# the user deleted or never had that template.
+# the user deleted or never had that template. Template placeholders are filled
+# interactively (a no-op when the seed contains none).
 __dslp_write_default() {
     local dest=$1 seed
 
     if [ -n "${DSLP_HOME:-}" ]; then
         seed=$DSLP_HOME/templates/default.cpp
         if [ -f "$seed" ]; then
-            cp -- "$seed" "$dest"
+            __dslp_render "$seed" "$dest"
             return
         fi
     fi

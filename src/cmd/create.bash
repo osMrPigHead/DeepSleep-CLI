@@ -30,13 +30,14 @@ __dslp_cmd_create() {
         return 1
     fi
 
-    template=$(__dslp_browse file "$DSLP_HOME/templates" 'template>') || {
+    template=$(__dslp_browse file "$DSLP_HOME/templates" 'template>' default.cpp) || {
         __dslp_note 'create: cancelled'
         return 1
     }
 
-    if ! cp -- "$template" "$new"; then
-        __dslp_err "create: cannot write $new"
+    if ! __dslp_render "$template" "$new"; then
+        __dslp_note "create: aborted, $new not written"
+        rm -f -- "$new"
         return 1
     fi
     if ! __dslp_link "$new" "$slot"; then
