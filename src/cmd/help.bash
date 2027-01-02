@@ -21,7 +21,8 @@ inbox (scratch files, no slot needed)
                                 then offer to run its leading "// dslp:" header
                                 commands (only: assign <slot> <archive>)
   dslp done                     pick a file in inbox/ and a folder in archive/,
-                                move it there (inode kept, slot links survive)
+                                always asked for the archive name (clash makes it
+                                required), move it there (inode kept, links survive)
   dslp cancel                   pick a file in inbox/ and delete it
 
 slots (require an active workspace)
